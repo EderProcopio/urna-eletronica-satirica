@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Urna Eletrônica Satírica</title>
+   <link rel="stylesheet" href="css/style.css">
+   <link rel="shortcut icon" href="assets/icones/urna-icone.jpeg" type="image/x-icon">
+</head>
+
+<body>
+   <header>
+
+      <h1>Urna Eletrônica</h1>
+
+      <div class="controles-superiores">
+         
+         <div class="multiplicador">
+            <label for="multiplicador-votos">Votos</label>
+            <input type="number" id="multiplicador-votos" min="1" step="1" value="1">
+         </div>
+
+         <div class="seletor-modo">
+            <span class="tooltip-texto-dica" data-tooltip="Urna Normal">UN</span>
+            <label class="switch">
+               <input type="checkbox" id="modo-tse">
+               <span class="slider"></span>
+            </label>
+            <span class="tooltip-texto-dica" data-tooltip="Transferência Subversiva de Eleitores">TSE</span>
+         </div>
+         
+         <button id="btn-bu" class="tooltip-texto-dica" data-tooltip="Boletim de Urna">BU</button>
+
+      </div>
+      
+   </header>
+   
+   <main class="urna">
+      
+      <div class="cabecalho-urna">
+         <div class="identificacao-teclado">
+            JUSTIÇA
+            <br>
+            ELEITORAL
+         </div>
+      </div>
+
+      <div class="corpo-urna">
+         <section class="painel">
+            <div class="tela">
+               <div id="conteudo-tela">
+                  <h2>JUSTIÇA ELEITORAL</h2>
+                  <p>IDENTIFIQUE SEU CANDIDATO</p>
+               </div>
+            </div>
+         </section>
+         <section class="teclado">
+         
+            <div class="teclas-numericas">
+               <button>1</button>
+               <button>2</button>
+               <button>3</button>
+               <button>4</button>
+               <button>5</button>
+               <button>6</button>
+               <button>7</button>
+               <button>8</button>
+               <button>9</button>
+               <button>0</button>
+            </div>
+            <div class="teclas-funcionais">
+               <button id="btn-branco">BRANCO</button>
+               <button id="btn-corrige">CORRIGE</button>
+               <button id="btn-confirma">CONFIRMA</button>
+            </div>
+         </section>
+      </div>
+
+   </main>
+   
+   <section id="area-boletim" hidden>
+      <div id="conteudo-boletim"></div>
+   </section>
+   
+   <div id="area-nova-votacao" hidden>
+      <button id="btn-nova-votacao">NOVA VOTAÇÃO</button>
+   </div>
+   
+   <section id="area-auditoria" hidden>
+      <div id="conteudo-auditoria"></div>
+   </section>
+   
+   <footer class="rodape">
+      <p>
+         Desenvolvido por <a href="#" target="_blank" rel="noopener noreferrer">Eder Procopio</a> · &copy; 2026 Todos os direitos reservados.
+      </p>
+   </footer>
+   
+   <script src="js/candidatos.js"></script>
+   <script src="js/apuracao.js"></script>
+   <script src="js/script.js"></script>  
+</body>
+
+</html>

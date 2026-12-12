@@ -1,0 +1,816 @@
+/* Reset e configurações gerais */
+
+* {
+   margin: 0;
+   padding: 0;
+   box-sizing: border-box;
+}
+
+body {
+   font-family: Arial, Helvetica, sans-serif;
+   background-color: #e8e8e8;
+   min-height: 100vh;
+   padding: 30px;
+}
+
+/* Cabeçalho */
+
+body > header {
+   max-width: 1000px;
+   margin: 0 auto 30px;
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+}
+
+header h1 {
+   font-size: 28px;
+   color: #333;
+}
+
+.controles-superiores {
+   display: flex;
+   align-items: center;
+   gap: 25px;
+}
+
+.multiplicador {
+   display: flex;
+   align-items: center;
+   gap: 6px;
+}
+
+.multiplicador label {
+   font-size: 13px;
+   color: #333;
+}
+
+#multiplicador-votos {
+   width: 55px;
+   padding: 6px 4px;
+   border: 1px solid #999;
+   border-radius: 4px;
+   text-align: center;
+   font-weight: bold;
+}
+
+#btn-bu {
+   padding: 8px 16px;
+   background-color: #292929;
+   color: #fff;
+   border: 1px solid #111;
+   border-radius: 4px;
+   font-weight: bold;
+   cursor: pointer;
+   transition: background-color 0.1s ease,
+               transform 0.1s ease;
+}
+
+#btn-bu:hover {
+   background-color: #454545;
+   transform: translateY(-2px);
+}
+
+#btn-bu:active {
+   transform: translateY(2px);
+}
+
+.seletor-modo {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+}
+
+.tooltip-texto-dica{
+   position: relative;
+   cursor: help;
+}
+
+.tooltip-texto-dica::after {
+   content: attr(data-tooltip);
+   position: absolute;
+   top: calc(100% + 10px);
+   left: 50%;
+   transform: translateX(-50%);
+   padding: 9px 12px;
+   background-color: #292929;
+   color: #fff;
+   font-size: 14px;
+   font-weight: bold;
+   white-space: nowrap;
+   border-radius: 5px;
+   box-shadow: 0 3px 8px #00000040;
+   opacity: 0;
+   visibility: hidden;
+   transition: opacity 0.08s ease;
+   z-index: 10;
+}
+
+.tooltip-texto-dica:hover::after {
+   opacity: 1;
+   visibility: visible;
+}
+
+.switch {
+   position: relative;
+   display: inline-block;
+   width: 50px;
+   height: 26px;
+}
+
+.switch input {
+   opacity: 0;
+   width: 0;
+   height: 0;
+}
+
+.slider {
+   position: absolute;
+   cursor: pointer;
+   inset: 0;
+   background-color: #ccc;
+   border-radius: 34px;
+   transition: .4s;
+}
+
+.slider::before {
+   content: "";
+   position: absolute;
+   height: 18px;
+   width: 18px;
+   left: 4px;
+   bottom: 4px;
+   background-color: #fff;
+   box-shadow: 0 2px 4px #00000040;
+   border-radius: 50%;
+   transition: .4s;
+}
+
+.switch input:checked + .slider {
+   background-color: #168b43;
+}
+
+.switch input:checked + .slider::before {
+   transform: translateX(24px);
+}
+
+/* Cabeçalho da Urna */
+
+.cabecalho-urna {
+   display: flex;
+   justify-content: flex-end;
+   max-height: 40px;
+}
+
+.identificacao-teclado {
+   font-size: 18px;
+   color: #333;
+   font-weight: bolder;
+   text-align: center;
+   line-height: 1.5;
+}
+
+/* Corpo da Urna */
+
+.urna {
+   display: flex;
+   flex-direction: column;
+   max-width: 1000px;
+   min-height: 480px;
+   margin: 0 auto;
+   padding: 20px 30px;
+   background-color: #c9c9c9;
+   border: 2px solid #aaa;
+   border-radius: 12px;
+   row-gap: 10px;
+}
+
+.corpo-urna {
+   display: flex;
+   gap: 30px;
+   flex: 1;
+}
+
+/* Painel */
+
+.painel {
+   flex: 1;
+   display: flex;
+   align-items: center;
+}
+
+.tela {
+   width: 100%;
+   height: 380px;
+   min-height: 0;
+   background-color: #e9eee5;
+   border: 12px solid #555;
+   border-radius: 8px;
+   padding: 25px;
+   color: #222;
+}
+
+.tela h2 {
+   font-size: 18px;
+   font-weight: normal;
+   text-align: left;
+   margin-bottom: 35px;
+}
+
+.tela p {
+   font-size: 18px;
+   text-align: center;
+}
+
+#conteudo-tela {
+   text-align: center;
+}
+
+/* Apresentação dos candidatos no display */
+
+.confirmacao-voto {
+   position: relative;
+   display: flex;
+   justify-content: space-between;
+   gap: 20px;
+   text-align: left;
+   min-height: 230px;
+}
+
+.dados-candidatura {
+   flex: 1;
+   display: flex;
+   flex-direction: column;
+   justify-content: space-between;
+   padding-right: 140px;
+}
+
+.dados-titular h2 {
+   font-size: 22px;
+   font-weight: bold;
+   margin-bottom: 15px;
+}
+
+.dados-titular p {
+   text-align: left;
+}
+
+.dados-titular .numero-candidato {
+   display: inline-block;
+   padding: 2px 7px;
+   margin-bottom: 12px;
+   border: 1px solid #777;
+   font-size: 30px;
+   letter-spacing: 4px;
+}
+
+.dados-titular .nome-candidato {
+   font-size: 20px;
+   margin-bottom: 18px;
+}
+
+.dados-titular .sigla-partido {
+   font-size: 17px;
+   margin-bottom: 5px;
+}
+
+.dados-titular .nome-partido {
+   font-size: 15px;
+}
+
+.dados-vice {
+   margin-top: 25px;
+}
+
+.dados-vice p {
+   font-size: 14px;
+   text-align: left;
+}
+
+.retratos-candidatura {
+   position: absolute;
+   top: 0;
+   right: 0;
+   width: 120px;
+   flex-shrink: 0;
+   display: flex;
+   flex-direction: column;
+   gap: 15px;
+}
+
+.retrato-candidato,
+.retrato-vice {
+   text-align: center;
+}
+
+.imagem-candidato,
+.imagem-vice {
+   width: 100%;
+   aspect-ratio: 3 / 4;
+   background-color: #d8d8c8;
+   border: 1px solid #aaa;
+}
+
+.retrato-vice .imagem-vice{
+   width: 75px;
+   margin-left: auto;
+}
+
+.retratos-candidatura p {
+   margin-top: 4px;
+   font-size: 12px;
+   text-align: center;
+}
+
+.instrucoes-voto {
+   margin-top: 20px;
+   margin-right: 100px;
+   padding-top: 8px;
+   border-top: 2px solid #333;
+   text-align: left;
+}
+
+.instrucoes-voto p {
+   margin-bottom: 3px;
+   font-size: 13px;
+   text-align: left;
+}
+
+.instrucoes-voto p:not(:first-child) {
+   padding-left: 30px;
+}
+
+/* Teclado */
+
+
+.teclado {
+   width: 300px;
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
+   gap: 20px;
+}
+
+.teclas-numericas {
+   display: grid;
+   grid-template-columns: repeat(3, 1fr);
+   gap: 9px;
+}
+
+.teclas-numericas button:last-child {
+   grid-column: 2;
+}
+
+.teclas-numericas button {
+   background-color: #292929;
+   color: #fff;
+   border: 1px solid #111;
+   border-radius: 5px;
+   padding: 11px;
+   font-size: 20px;
+   font-weight: bold;
+   cursor: pointer;
+   transition: background-color 0.1s ease,
+               box-shadow 0.1s ease,
+               transform 0.1s ease;
+}
+
+.teclas-numericas button:hover {
+   background-color: #454545;
+   box-shadow: 1px 1px 3px #000;
+   transform: translateY(-2px);
+}
+
+.teclas-numericas button:active {
+   transform: translateY(2px);
+   box-shadow: inset 1px 1px 3px #000;
+}
+
+.teclas-funcionais {
+   display: flex;
+   justify-content: space-between;
+   align-items: flex-end;
+   gap: 8px;
+}
+
+.teclas-funcionais button {
+   padding: 18px 8px;
+   border: none;
+   border-radius: 5px;
+   font-weight: bold;
+   cursor: pointer;
+   transition: box-shadow 0.1s ease,
+               transform 0.1s ease;
+}
+
+.teclas-funcionais button:hover {
+   transform: translateY(-2px);
+   box-shadow: 1px 1px 3px #000;
+}
+
+.teclas-funcionais button:active {
+   transform: translateY(2px);
+   box-shadow: inset 1px 1px 3px #000;
+}
+
+#btn-branco {
+   flex: 1;
+   background-color: #f5f5f5;
+   color: #222;
+}
+
+#btn-corrige {
+   flex: 1;
+   background-color: #e89b24;
+   color: #222;
+}
+
+#btn-confirma {
+   flex: 1.5;
+   min-height: 65px;
+   background-color: #168b43;
+   color: #222;
+}
+
+#area-boletim {
+   max-width: 1000px;
+   margin: 30px auto;
+}
+
+#area-boletim[hidden] {
+   display: none;
+}
+
+/* Papel do boletim */
+
+#conteudo-boletim {
+   max-width: 700px;
+   margin: 0 auto;
+   padding: 40px;
+   background-color: #fffdf5;
+   color: #222;
+   border: 1px solid #d6d0c2;
+   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+   font-family: 'Courier New', monospace;
+}
+
+.cabecalho-boletim {
+   text-align: center;
+   padding-bottom: 20px;
+   margin-bottom: 25px;
+   border-bottom: 2px solid #333;
+}
+
+.cabecalho-boletim h2 {
+   font-size: 24px;
+   margin-bottom: 10px;
+   letter-spacing: 2px;
+}
+
+.cabecalho-boletim p {
+   font-size: 14px;
+   font-weight: bold;
+   letter-spacing: 3px;
+}
+
+.resultados-candidatos {
+   margin-bottom: 25px;
+}
+
+.linha-resultado {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   gap: 20px;
+   padding: 10px 0;
+   border-bottom: 1px dashed #aaa;
+}
+
+.numero-candidato,
+.quantidade-votos {
+   font-weight: bold;
+}
+
+.quantidade-votos {
+   text-align: right;
+   white-space: nowrap;
+}
+
+.resumo-votos {
+   padding-top: 10px;
+   border-top: 2px solid #333;
+}
+
+.resumo-votos .linha-resultado {
+   border-bottom: none;
+}
+
+.cabecalho-boletim .identificacao-simulacao {
+   font-size: 11px;
+   font-weight: bold;
+   letter-spacing: 20px;
+   margin-bottom: 15px;
+}
+
+.cabecalho-boletim .modo-utilizado {
+   font-size: 12px;
+   margin-top: 15px;
+   font-weight: bold;
+}
+
+.rodape-boletim {
+   margin-top: 30px;
+   padding-top: 15px;
+   border-top: 1px solid #aaa;
+   text-align: center;
+   font-size: 11px;
+   font-weight: bold;
+   letter-spacing: 1px;
+}
+
+.rodape-boletim p + p {
+   margin-top: 8px;
+}
+
+#area-auditoria {
+   max-width: 1000px;
+   margin: 30px auto;
+}
+
+#conteudo-auditoria {
+   max-width: 850px;
+   margin: 0 auto;
+   padding: 30px;
+   background-color: #252525;
+   color: #f1f1f1;
+   border: 1px solid #444;
+   border-radius: 8px;
+   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+   font-family: Arial, Helvetica, sans-serif;
+}
+
+.cabecalho-auditoria {
+   padding-bottom: 20px;
+   margin-bottom: 25px;
+   border-bottom: 1px solid #555;
+}
+
+.cabecalho-auditoria h2 {
+   margin-bottom: 10px;
+   font-size: 24px;
+   letter-spacing: 1px;
+}
+
+.cabecalho-auditoria p {
+   color: #bbb;
+   font-size: 12px;
+   letter-spacing: 1px;
+}
+
+.area-botao-auditoria {
+   display: flex;
+   justify-content: center;
+   margin-top: 25px;
+}
+
+#btn-auditoria {
+   padding: 12px 25px;
+   background-color: #333;
+   color: #fff;
+   border: 1px solid #555;
+   border-radius: 5px;
+   font-weight: bold;
+   cursor: pointer;
+   transition: background-color 0.2s;
+}
+
+#btn-auditoria:hover {
+   background-color: #555;
+}
+
+/* Conteúdo da auditoria */
+
+#conteudo-auditoria section {
+   margin-bottom: 30px;
+   padding-bottom: 20px;
+   border-bottom: 1px solid #555;
+}
+
+#conteudo-auditoria h3 {
+   margin-bottom: 18px;
+   font-size: 17px;
+   color: #f0b84b;
+}
+
+#conteudo-auditoria h4 {
+   margin: 20px 0 12px;
+   font-size: 14px;
+   font-weight: bold;
+   text-decoration: underline;
+   color: #ddd;
+}
+
+#conteudo-auditoria p {
+   margin-bottom: 10px;
+   line-height: 1.5;
+   font-size: 14px;
+}
+
+#conteudo-auditoria section p:last-child {
+   margin-bottom: 0;
+}
+
+#area-nova-votacao {
+   max-width: 1000px;
+   margin: 25px auto;
+   display: flex;
+   justify-content: center;
+}
+
+#area-nova-votacao[hidden] {
+   display: none;
+}
+
+#btn-nova-votacao {
+   padding: 12px 25px;
+   background-color: #168b43;
+   color: #fff;
+   border: 1px solid #126b35;
+   border-radius: 5px;
+   font-weight: bold;
+   cursor: pointer;
+   transition: background-color 0.2s,
+               box-shadow 0.1s ease,
+               transform 0.1s ease
+   ;
+}
+
+#btn-nova-votacao:hover {
+   background-color: #126b35;
+   transform: translateY(-2px);
+   box-shadow: 1px 1px 3px #000;
+}
+
+#btn-nova-votacao:active {
+   transform: translateY(2px);
+   box-shadow: inset 1px 1px 3px #000;
+}
+
+.rodape {
+   max-width: 1000px;
+   margin: 20px auto 0;
+   padding: 15px 0;
+   border-top: 1px solid #ccc;
+   text-align: center;
+   color: #667;
+   font-size: 12px;
+}
+
+.rodape a {
+   color: inherit;
+   font-weight: bold;
+   text-decoration: none;
+   transition: color 0.2s;
+}
+
+.rodape a:hover {
+   color: #222;
+   text-decoration: underline;
+}
+
+/* Responsividade */
+
+@media (max-width: 910px) {
+
+   .corpo-urna {
+      flex-direction: column;
+      align-items: center;
+   }
+
+   .painel {
+      flex: initial;
+      width: 100%;
+   }
+   .teclado {
+      width: 300px;
+   }
+}
+
+@media (max-width: 600px) {
+   
+   body {
+      padding: 15px;
+   }
+
+   body > header {
+      flex-direction: column;
+      gap: 15px;
+   }
+
+   body h1 {
+      font-size: 24px;
+      text-align: center;
+   }
+
+   .controles-superiores {
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+   }
+
+   .instrucoes-voto p:not(:first-child) {
+      padding-left: 10px;
+   }
+}
+
+@media (max-width: 510px) {
+
+   .confirmacao-voto {
+      flex-direction: column;
+      min-height: initial;
+   }
+
+   .dados-candidatura {
+      padding-right: 0;
+      justify-content: flex-start;
+      gap: 12px;
+   }
+
+   .dados-titular h2 {
+      font-size: 19px;
+      margin-bottom: 8px;
+   }
+
+   .dados-titular .numero-candidato {
+      margin-bottom: 6px;
+   }
+
+   .dados-titular .nome-candidato {
+      font-size: 17px;
+      margin-bottom: 8px;
+   }
+
+   .dados-titular .sigla-partido {
+      font-size: 15px;
+      margin-bottom: 3px;
+   }
+
+   .dados-titular .nome-partido {
+      font-size: 13px;
+   }
+
+   .dados-vice {
+      margin-top: 8px;
+   }
+
+   .dados-vice p {
+      font-size: 12px;
+   }
+
+   .retratos-candidatura {
+      position: static;
+      width: 100%;
+      flex-direction: row;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 20px;
+   }
+
+   .tela {
+      height: 410px;
+      box-sizing: border-box;
+      padding: 15px;
+   }
+
+   .confirmacao-voto {
+      min-height: initial;
+   }
+
+   .retratos-candidatura .imagem-candidato {
+      width: 60px;
+   }
+
+   .retrato-vice .imagem-vice {
+      width: 45px;
+   }
+
+   .instrucoes-voto {
+      margin-top: 6px;
+      margin-right: 0;
+      padding-top: 6px;
+   }
+
+   .instrucoes-voto p {
+      font-size: 12px;
+      margin-bottom: 2px;
+   }
+
+   .corpo-urna {
+      gap: 10px;
+   }
+
+   .identificacao-teclado {
+      display: none;
+   }
+}
