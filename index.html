@@ -15,7 +15,13 @@
       <h1>Urna Eletrônica</h1>
 
       <div class="controles-superiores">
-         
+
+         <span class="tooltip-texto-dica tooltip-instrucoes"
+            data-tooltip="Digite 13 ou 22 para votar em um candidato. Outros números de dois dígitos registram voto nulo.&#10;&#10;Para votar em branco, pressione BRANCO e depois CONFIRMA.&#10;&#10;VOTOS: define quantas vezes o voto será registrado ao apertar CONFIRMA. Exemplo: com 50 no campo, digitar 13 e confirmar registra 50 votos para o candidato 13. Vale também para branco e nulo. O campo volta para 1 após cada confirmação (máximo: 1.000.000).&#10;&#10;UN é o modo normal; TSE ativa as transferências satíricas, reveladas no BU."
+            tabindex="0">
+            ⓘ
+         </span>
+
          <div class="multiplicador">
             <label for="multiplicador-votos">Votos</label>
             <input type="number" id="multiplicador-votos" min="1" step="1" value="1">
@@ -29,15 +35,15 @@
             </label>
             <span class="tooltip-texto-dica" data-tooltip="Transferência Subversiva de Eleitores">TSE</span>
          </div>
-         
+
          <button id="btn-bu" class="tooltip-texto-dica" data-tooltip="Boletim de Urna">BU</button>
 
       </div>
-      
+
    </header>
-   
+
    <main class="urna">
-      
+
       <div class="cabecalho-urna">
          <div class="identificacao-teclado">
             JUSTIÇA
@@ -56,7 +62,7 @@
             </div>
          </section>
          <section class="teclado">
-         
+
             <div class="teclas-numericas">
                <button>1</button>
                <button>2</button>
@@ -78,28 +84,29 @@
       </div>
 
    </main>
-   
+
    <section id="area-boletim" hidden>
       <div id="conteudo-boletim"></div>
    </section>
-   
+
    <div id="area-nova-votacao" hidden>
       <button id="btn-nova-votacao">NOVA VOTAÇÃO</button>
    </div>
-   
+
    <section id="area-auditoria" hidden>
       <div id="conteudo-auditoria"></div>
    </section>
-   
+
    <footer class="rodape">
       <p>
-         Desenvolvido por <a href="#" target="_blank" rel="noopener noreferrer">Eder Procopio</a> · &copy; 2026 Todos os direitos reservados.
+         Desenvolvido por <a href="#" target="_blank" rel="noopener noreferrer">Eder Procopio</a> · &copy; 2026 Todos os
+         direitos reservados.
       </p>
    </footer>
-   
+
    <script src="js/candidatos.js"></script>
    <script src="js/apuracao.js"></script>
-   <script src="js/script.js"></script>  
+   <script src="js/script.js"></script>
 </body>
 
 </html>

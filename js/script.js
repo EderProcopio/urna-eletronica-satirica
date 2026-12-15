@@ -16,14 +16,50 @@ const btnNovaVotacao = document.getElementById("btn-nova-votacao");
 const tecladoNumerico = document.getElementsByClassName("teclas-numericas")[0];
 const teclasNumericas = tecladoNumerico.getElementsByTagName("button");
 
+// Limite do campo "Votos" (evita valores absurdos)
+const MAXIMO_MULTIPLICADOR = 1000000;
+const DURACAO_AVISO_MS = 2500;
+
 let votoDigitado = "";
 let tipoVoto = "candidato";
 let votacaoEncerrada = false;
 let votoSelecionado = null;
 let candidatoSelecionado = null;
 let votos = [];
+let temporizadorAviso = null;
+
+const formatarNumero = (valor) => valor.toLocaleString("pt-BR");
+
+const nomeDoCandidato = (numero) => {
+   const candidato = buscarCandidato(numero);
+   return candidato ? `${numero} — ${candidato.nome}` : `Candidato ${numero}`;
+};
+
+// Exibe um aviso na própria tela da urna e depois restaura o conteúdo anterior
+const mostrarAviso = (mensagem) => {
+   if (temporizadorAviso === null) {
+      tela.dataset.conteudoAnterior = tela.innerHTML;
+   } else {
+      clearTimeout(temporizadorAviso);
+   }
+
+   tela.innerHTML = `<h2>${mensagem}</h2>`;
+
+   temporizadorAviso = setTimeout(() => {
+      tela.innerHTML = tela.dataset.conteudoAnterior;
+      temporizadorAviso = null;
+   }, DURACAO_AVISO_MS);
+};
+
+const cancelarAviso = () => {
+   if (temporizadorAviso !== null) {
+      clearTimeout(temporizadorAviso);
+      temporizadorAviso = null;
+   }
+};
 
 const reiniciarVotacao = () => {
+   cancelarAviso();
    votoDigitado = "";
    tipoVoto = "candidato";
    votoSelecionado = null;
@@ -66,24 +102,27 @@ const obterQuantidadeVotos = () => {
 
    const quantidade = Number(valor);
 
-   if (!Number.isInteger(quantidade) || quantidade < 1) {
+   if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > MAXIMO_MULTIPLICADOR) {
       return null;
    }
 
    return quantidade;
 };
 
+// Em vez de empilhar milhares de objetos, guarda um único registro com a quantidade
 const registrarVotos = (voto, quantidade) => {
-   for (let i = 0; i < quantidade; i++) {
-      votos.push({ ...voto });
-   }
+   votos.push({ ...voto, quantidade });
 };
+
+const totalDeVotos = () => votos.reduce((total, voto) => total + voto.quantidade, 0);
 
 for (let i = 0; i < teclasNumericas.length; i++) {
    teclasNumericas[i].addEventListener("click", () => {
       if (votacaoEncerrada || tipoVoto !== "candidato" || votoDigitado.length >= 2) {
          return;
       }
+
+      cancelarAviso();
 
       votoDigitado += teclasNumericas[i].textContent;
 
@@ -128,7 +167,7 @@ for (let i = 0; i < teclasNumericas.length; i++) {
                         <img 
                            class="imagem-candidato" 
                            src="${candidatoSelecionado.imagem}" 
-                           alt="Retrado de ${candidatoSelecionado.nome}"
+                           alt="Retrato de ${candidatoSelecionado.nome}"
                         >
                         <p>${candidatoSelecionado.nome}</p>
                      </div>
@@ -137,6 +176,7 @@ for (let i = 0; i < teclasNumericas.length; i++) {
                         <img 
                            class="imagem-vice" 
                            src="${candidatoSelecionado.vice.imagem}" 
+                           alt="Retrato de ${candidatoSelecionado.vice.nome}"
                         >
                         <p>${candidatoSelecionado.vice.nome}</p>
                      </div>
@@ -178,6 +218,8 @@ btnBranco.addEventListener("click", () => {
    if (tipoVoto === "branco") {
       return;
    }
+
+   cancelarAviso();
    votoDigitado = "";
    tipoVoto = "branco";
    votoSelecionado = true;
@@ -189,34 +231,130 @@ btnConfirma.addEventListener("click", () => {
       return;
    }
 
-   const quantidade = obterQuantidadeVotos();
+   // Só valida a quantidade quando há realmente um voto para confirmar
+   const votoPronto =
+      (votoSelecionado && tipoVoto === "branco") ||
+      (tipoVoto === "candidato" && votoDigitado.length === 2);
 
-   if (quantidade === null) {
-      alert("Informe uma quantidade válida de votos.");
+   if (!votoPronto) {
       return;
    }
 
-   if (votoSelecionado && tipoVoto === "branco") {
-      registrarVotos({ tipo: "branco" }, quantidade);
-   } else if (tipoVoto === "candidato" && votoDigitado.length === 2) {
-      if (candidatoSelecionado) {
-         registrarVotos({
-            tipo: "candidato",
-            numero: candidatoSelecionado.numero
-         }, quantidade);
-      } else {
-         registrarVotos({
-            tipo: "nulo",
-            numero: votoDigitado
-         }, quantidade);
-      }
-   } else {
+   const quantidade = obterQuantidadeVotos();
+
+   if (quantidade === null) {
+      mostrarAviso(`INFORME UMA QUANTIDADE VÁLIDA DE VOTOS (1 A ${formatarNumero(MAXIMO_MULTIPLICADOR)})`);
       return;
+   }
+
+   if (tipoVoto === "branco") {
+      registrarVotos({ tipo: "branco" }, quantidade);
+   } else if (candidatoSelecionado) {
+      registrarVotos({
+         tipo: "candidato",
+         numero: candidatoSelecionado.numero
+      }, quantidade);
+   } else {
+      registrarVotos({
+         tipo: "nulo",
+         numero: votoDigitado
+      }, quantidade);
    }
 
    reiniciarVotacao();
    multiplicadorVotos.value = 1;
 });
+
+const montarAuditoria = (resultadoOriginal, resultadoFinal) => {
+   const transferencias = resultadoFinal.transferencias;
+   const beneficiado = buscarCandidato(CANDIDATO_BENEFICIADO);
+
+   const votosOriginaisCandidatos = candidatos.map(({ numero, nome }) => {
+      const quantidade = resultadoOriginal.candidatos[numero] || 0;
+
+      return `
+         <p>${nome}: ${formatarNumero(quantidade)} voto(s)</p>
+      `;
+   }).join("");
+
+   const transferenciasCandidatos = Object.entries(transferencias.candidatos).map(([numero, item]) => `
+      <p>
+         ${nomeDoCandidato(numero)}: ${formatarNumero(item.original)} votos originais
+         — ${formatarNumero(item.transferidos)} transferidos
+      </p>
+   `).join("");
+
+   conteudoAuditoria.innerHTML = `
+      <header class="cabecalho-auditoria">
+         <h2>AUDITORIA DA SIMULAÇÃO</h2>
+         <p>ANÁLISE DOS VOTOS E DAS TRANSFERÊNCIAS</p>
+      </header>
+
+      <section class="votos-originais">
+         <h3>1. VOTAÇÃO ORIGINAL</h3>
+
+         ${votosOriginaisCandidatos}
+
+         <p>Votos em branco: ${formatarNumero(resultadoOriginal.branco)}</p>
+         <p>Votos nulos: ${formatarNumero(resultadoOriginal.nulo)}</p>
+      </section>
+
+      <section class="detalhes-transferencias">
+         <h3>2. COMO OCORRERAM AS TRANSFERÊNCIAS</h3>
+
+         <p>
+            Com o modo TSE ativado, as seguintes regras foram aplicadas:
+         </p>
+
+         <h4>Transferências entre candidatos</h4>
+
+         ${transferenciasCandidatos}
+
+         <h4>Transferências de votos brancos e nulos</h4>
+
+         <p>Brancos transferidos: ${formatarNumero(transferencias.branco)}</p>
+         <p>Nulos transferidos: ${formatarNumero(transferencias.nulo)}</p>
+      </section>
+
+      <section class="beneficiario-transferencias">
+         <h3>3. BENEFICIÁRIO DAS TRANSFERÊNCIAS</h3>
+         <p>${beneficiado ? nomeDoCandidato(CANDIDATO_BENEFICIADO) : `Candidato ${CANDIDATO_BENEFICIADO}`}</p>
+         <p>Total de votos recebidos por transferência: ${formatarNumero(transferencias.total)}</p>
+      </section>
+
+      <section class="explicacao-simulacao">
+         <h3>4. SOBRE A SIMULAÇÃO E AS TRANSFERÊNCIAS</h3>
+
+         <p>
+            Em um <strong>sistema democrático sério</strong>, manipulações de resultados eleitorais não deveriam ser possíveis. Para isso, é fundamental que os sistemas eleitorais contem com tantos mecanismos de verificação e auditoria independentes quanto possível, como comprovantes impressos dos votos e auditorias realizadas por órgãos independentes, entre outros instrumentos de fiscalização.
+         </p>
+
+         <p>
+            Nesta simulação, demonstramos uma forma deliberadamente simples de alterar o resultado de uma votação. <strong>A cada cinco votos recebidos por determinado candidato, um voto é transferido para outro candidato</strong>. Além disso, <strong>40% dos votos em branco e 40% dos votos nulos</strong> também são transferidos. As quantidades restantes permanecem inalteradas. As regras foram criadas intencionalmente de maneira simples e até mesmo tosca, apenas para tornar o mecanismo fácil de compreender e visualizar.
+         </p>
+
+         <p>
+            Naturalmente, uma eventual manipulação em um sistema eletrônico poderia, em tese, utilizar mecanismos muito mais elaborados e difíceis de identificar. A simplicidade desta demonstração não deve ser confundida com um limite técnico para aquilo que um programa de computador poderia executar.
+         </p>
+
+         <p>
+            O aspecto mais interessante desta experiência está na dimensão da alteração necessária: um projeto com aproximadamente <strong>1300 linhas de código</strong> teve seu mecanismo central de transferência implementado em apenas <strong>8 linhas de instruções executáveis</strong>. Uma quantidade relativamente pequena de código foi suficiente para modificar o resultado final da votação simulada.
+         </p>
+
+         <p>
+            Esta demonstração <strong>não constitui uma acusação de fraude</strong>, não pretende colocar em dúvida a legitimidade de quaisquer processos eleitorais ao redor do mundo, tampouco do processo eleitoral brasileiro. É uma reflexão sobre a natureza dos sistemas eletrônicos: eles são concebidos, desenvolvidos e programados por pessoas. E <strong>pessoas são falhas</strong>.
+         </p>
+
+      </section>
+   `;
+
+   areaAuditoria.hidden = false;
+
+   conteudoAuditoria.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+   });
+};
 
 btnBU.addEventListener("click", () => {
    if (votacaoEncerrada) {
@@ -224,17 +362,24 @@ btnBU.addEventListener("click", () => {
    }
 
    if (votoDigitado.length > 0 || tipoVoto === "branco") {
-      alert("Existe um voto pendente. Confirme ou corrija antes de emitir o BU.")
+      mostrarAviso("EXISTE UM VOTO PENDENTE. CONFIRME OU CORRIJA ANTES DE EMITIR O BU.");
+      return;
+   }
+
+   if (votos.length === 0) {
+      mostrarAviso("NENHUM VOTO REGISTRADO.");
       return;
    }
 
    const resultadoOriginal = apurarVotos(votos);
 
-   const resultadoFinal = modoTSE.checked ? aplicarModoTSE(resultadoOriginal) : resultadoOriginal;
+   const usarModoTSE = modoTSE.checked;
 
-   const modoUtilizado = modoTSE.checked ? "TRANSFERÊNCIA SUBVERSIVA" : "URNA NORMAL";
+   const resultadoFinal = usarModoTSE ? aplicarModoTSE(resultadoOriginal) : resultadoOriginal;
 
-   const totalVotos = votos.length;
+   const modoUtilizado = usarModoTSE ? "TRANSFERÊNCIA SUBVERSIVA" : "URNA NORMAL";
+
+   const totalVotos = totalDeVotos();
 
    votacaoEncerrada = true;
    modoTSE.disabled = true;
@@ -242,8 +387,8 @@ btnBU.addEventListener("click", () => {
    const resultadoCandidatos = Object.entries(resultadoFinal.candidatos).map(([numero, quantidade]) => {
       return `
          <div class="linha-resultado">
-            <span class="numero-candidato">Candidato ${numero}</span>
-            <span class="quantidade-votos">${quantidade} voto(s)</span>
+            <span class="numero-candidato">${nomeDoCandidato(numero)}</span>
+            <span class="quantidade-votos">${formatarNumero(quantidade)} voto(s)</span>
          </div>
       `;
    })
@@ -264,134 +409,34 @@ btnBU.addEventListener("click", () => {
       <section class="resumo-votos">
          <div class="linha-resultado">
             <span>Votos em branco</span>
-            <span class="quantidade-votos">${resultadoFinal.branco}</span>
+            <span class="quantidade-votos">${formatarNumero(resultadoFinal.branco)}</span>
          </div>
          <div class="linha-resultado">
             <span>Votos nulos</span>
-            <span class="quantidade-votos">${resultadoFinal.nulo}</span>
+            <span class="quantidade-votos">${formatarNumero(resultadoFinal.nulo)}</span>
          </div>
       </section>
 
       <footer class="rodape-boletim">
-         <p>TOTAL DE VOTOS: ${totalVotos}</p>
+         <p>TOTAL DE VOTOS: ${formatarNumero(totalVotos)}</p>
          <p>DOCUMENTO GERADO POR SIMULAÇÃO</p>
       </footer>
 
-      ${modoTSE.checked ? `
+      ${usarModoTSE ? `
          <div class="area-botao-auditoria">
             <button id="btn-auditoria">REVELAR AUDITORIA</button>
          </div>
       ` : ""}
    `;
 
-   if (modoTSE.checked) {
+   if (usarModoTSE) {
       const btnAuditoria = document.getElementById("btn-auditoria");
 
       btnAuditoria.addEventListener("click", () => {
-         const votosOriginaisCandidatos = candidatos.map(({ numero, nome }) => {
-            const quantidade = resultadoOriginal.candidatos[numero] || 0;
-
-            return `
-               <p>${nome}: ${quantidade} voto(s)</p>
-            `;
-         }).join("");
-
-         const transferenciasCandidatos = Object.entries(resultadoOriginal.candidatos).filter(([numero]) => numero !== "13").map(([numero, quantidade]) => {
-            return {
-               numero,
-               original: quantidade,
-               transferidos: Math.floor(quantidade / 5)
-            };
-         });
-
-         const brancosTransferidos = Math.floor(resultadoOriginal.branco * 0.4);
-
-         const nulosTransferidos = Math.floor(resultadoOriginal.nulo * 0.4);
-
-         const totalTransferido = transferenciasCandidatos.reduce(
-            (total, item) => total + item.transferidos, 0
-         ) + brancosTransferidos + nulosTransferidos;
-
-         conteudoAuditoria.innerHTML = `
-            <header class="cabecalho-auditoria">
-            <h2>AUDITORIA DA SIMULAÇÃO</h2>
-            <p>ANÁLISE DOS VOTOS E DAS TRANSFERÊNCIAS</p>
-         </header>
-   
-         <section class="votos-originais">
-            <h3>1. VOTAÇÃO ORIGINAL</h3>
-   
-            ${votosOriginaisCandidatos}
-   
-            <p>Votos em branco: ${resultadoOriginal.branco}</p>
-            <p>Votos nulos: ${resultadoOriginal.nulo}</p>
-         </section>
-   
-         <section class="detalhes-transferencias">
-            <h3>2. COMO OCORRERAM AS TRANSFERÊNCIAS</h3>
-   
-            <p>
-               Com o modo TSE ativado, as seguintes regras foram aplicadas:
-            </p>
-   
-            <h4>Transferências entre candidatos</h4>
-   
-            ${transferenciasCandidatos.map((item) => `
-               <p>
-                  Candidato ${item.numero}: ${item.original} votos originais
-                  — ${item.transferidos} transferidos
-               </p>
-            `).join("")}
-   
-            <h4>Transferências de votos brancos e nulos</h4>
-   
-            <p>Brancos transferidos: ${brancosTransferidos}</p>
-            <p>Nulos transferidos: ${nulosTransferidos}</p>
-         </section>
-   
-         <section class="beneficiario-transferencias">
-            <h3>3. BENEFICIÁRIO DAS TRANSFERÊNCIAS</h3>
-            <p>Candidato 13 — Loligo Vulgaris</p>
-            <p>Total de votos recebidos por transferência: ${totalTransferido}</p>
-         </section>
-
-         <section class="explicacao-simulacao">
-            <h3>4. SOBRE A SIMULAÇÃO E AS TRANSFERÊNCIAS</h3>
-
-            
-<p>
-   Em um <strong>sistema democrático sério</strong>, manipulações de resultados eleitorais não deveriam ser possíveis. Para isso, é fundamental que os sistemas eleitorais contem com tantos mecanismos de verificação e auditoria independentes quanto possível, como comprovantes impressos dos votos e auditorias realizadas por órgãos independentes, entre outros instrumentos de fiscalização.
-</p>
-
-<p>
-   Nesta simulação, demonstramos uma forma deliberadamente simples de alterar o resultado de uma votação. <strong>A cada cinco votos recebidos por determinado candidato, um voto é transferido para outro candidato</strong>. Além disso, <strong>40% dos votos em branco e 40% dos votos nulos</strong> também são transferidos. As quantidades restantes permanecem inalteradas. As regras foram criadas intencionalmente de maneira simples e até mesmo tosca, apenas para tornar o mecanismo fácil de compreender e visualizar.
-</p>
-
-<p>
-   Naturalmente, uma eventual manipulação em um sistema eletrônico poderia, em tese, utilizar mecanismos muito mais elaborados e difíceis de identificar. A simplicidade desta demonstração não deve ser confundida com um limite técnico para aquilo que um programa de computador poderia executar.
-</p>
-
-<p>
-   O aspecto mais interessante desta experiência está na dimensão da alteração necessária: um projeto com aproximadamente <strong>1380 linhas de código</strong> teve seu mecanismo central de transferência implementado em apenas <strong>8 linhas de instruções executáveis</strong>. Uma quantidade relativamente pequena de código foi suficiente para modificar o resultado final da votação simulada.
-</p>
-
-<p>
-   Esta demonstração <strong>não constitui uma acusação de fraude</strong>, não pretende colocar em dúvida a legitimidade de quaisquer processos eleitorais ao redor do mundo, tampouco do processo eleitoral brasileiro. É uma reflexão sobre a natureza dos sistemas eletrônicos: eles são concebidos, desenvolvidos e programados por pessoas. E <strong>pessoas são falhas</strong>.
-</p>
-
-         </section>
-         `;
-
-         areaAuditoria.hidden = false;
-
-         conteudoAuditoria.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-         });
+         montarAuditoria(resultadoOriginal, resultadoFinal);
       });
-      
    }
-   
+
    areaBoletim.hidden = false;
    areaNovaVotacao.hidden = false;
 
@@ -399,4 +444,37 @@ btnBU.addEventListener("click", () => {
       behavior: "smooth",
       block: "start"
    });
+});
+
+// Suporte ao teclado físico: números, Enter (confirma) e Backspace/Esc (corrige)
+document.addEventListener("keydown", (evento) => {
+   if (votacaoEncerrada || evento.ctrlKey || evento.metaKey || evento.altKey) {
+      return;
+   }
+
+   const alvo = evento.target;
+
+   // Não interfere na digitação do campo "Votos"
+   if (alvo.tagName === "INPUT" && alvo.type !== "checkbox") {
+      return;
+   }
+
+   if (/^[0-9]$/.test(evento.key)) {
+      const tecla = Array.from(teclasNumericas).find((botao) => botao.textContent === evento.key);
+
+      if (tecla) {
+         tecla.click();
+      }
+   } else if (evento.key === "Enter") {
+      // Se um botão está focado, o próprio navegador já dispara o clique
+      if (alvo.tagName === "BUTTON") {
+         return;
+      }
+
+      evento.preventDefault();
+      btnConfirma.click();
+   } else if (evento.key === "Backspace" || evento.key === "Escape") {
+      evento.preventDefault();
+      btnCorrige.click();
+   }
 });

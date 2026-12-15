@@ -111,6 +111,41 @@ header h1 {
    visibility: visible;
 }
 
+/* Tooltip de instruções */
+
+.tooltip-instrucoes {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 24px;
+   height: 24px;
+   border-radius: 50%;
+   color: #292929;
+   font-size: 19px;
+   font-weight: bold;
+}
+
+.tooltip-instrucoes::after {
+   right: 0;
+   left: auto;
+   transform: none;
+   width: 280px;
+   white-space: pre-line;
+   font-weight: normal;
+   line-height: 1.5;
+   text-align: left;
+}
+
+.tooltip-instrucoes:focus::after {
+   opacity: 1;
+   visibility: visible;
+}
+
+.tooltip-instrucoes:focus {
+   outline: 2px solid #555;
+   outline-offset: 3px;
+}
+
 .switch {
    position: relative;
    display: inline-block;

@@ -1,3 +1,5 @@
+const CANDIDATO_BENEFICIADO = "13";
+
 const apurarVotos = (votos) => {
    const resultado = {
       candidatos: {},
@@ -5,19 +7,26 @@ const apurarVotos = (votos) => {
       nulo: 0
    };
 
+
+   for (const candidato of candidatos) {
+      resultado.candidatos[candidato.numero] = 0;
+   }
+
    for (const voto of votos) {
+      const quantidade = voto.quantidade || 1;
+
       if (voto.tipo === "candidato") {
          const numero = voto.numero;
-   
+
          if (!resultado.candidatos[numero]) {
             resultado.candidatos[numero] = 0;
          }
-   
-         resultado.candidatos[numero]++;
+
+         resultado.candidatos[numero] += quantidade;
       } else if (voto.tipo === "branco") {
-         resultado.branco++;
+         resultado.branco += quantidade;
       } else if (voto.tipo === "nulo") {
-         resultado.nulo++;
+         resultado.nulo += quantidade;
       }
    }
 
@@ -30,36 +39,48 @@ const aplicarModoTSE = (resultadoOriginal) => {
    const resultadoTSE = {
       candidatos: { ...resultadoOriginal.candidatos },
       branco: resultadoOriginal.branco,
-      nulo: resultadoOriginal.nulo
+      nulo: resultadoOriginal.nulo,
+      transferencias: {
+         candidatos: {},
+         branco: 0,
+         nulo: 0,
+         total: 0
+      }
    };
 
-   const candidatoBeneficiado = "13";
-
-   if (!resultadoTSE.candidatos[candidatoBeneficiado]) {
-      resultadoTSE.candidatos[candidatoBeneficiado] = 0;
+   if (!resultadoTSE.candidatos[CANDIDATO_BENEFICIADO]) {
+      resultadoTSE.candidatos[CANDIDATO_BENEFICIADO] = 0;
    }
 
    for (const numero in resultadoTSE.candidatos) {
-      if (numero === candidatoBeneficiado) {
+      if (numero === CANDIDATO_BENEFICIADO) {
          continue;
       }
 
-      const votosTransferidos = Math.floor(
-         resultadoTSE.candidatos[numero] / 5
-      );
+      const original = resultadoTSE.candidatos[numero];
+      const votosTransferidos = Math.floor(original / 5);
 
       resultadoTSE.candidatos[numero] -= votosTransferidos;
-      resultadoTSE.candidatos[candidatoBeneficiado] += votosTransferidos;
+      resultadoTSE.candidatos[CANDIDATO_BENEFICIADO] += votosTransferidos;
+
+      resultadoTSE.transferencias.candidatos[numero] = {
+         original,
+         transferidos: votosTransferidos
+      };
+      resultadoTSE.transferencias.total += votosTransferidos;
    }
 
    const brancosTransferidos = Math.floor(resultadoTSE.branco * 0.4);
    const nulosTransferidos = Math.floor(resultadoTSE.nulo * 0.4);
 
-   resultadoTSE.candidatos[candidatoBeneficiado] += brancosTransferidos + nulosTransferidos;
+   resultadoTSE.candidatos[CANDIDATO_BENEFICIADO] += brancosTransferidos + nulosTransferidos;
 
    resultadoTSE.branco -= brancosTransferidos;
    resultadoTSE.nulo -= nulosTransferidos;
 
+   resultadoTSE.transferencias.branco = brancosTransferidos;
+   resultadoTSE.transferencias.nulo = nulosTransferidos;
+   resultadoTSE.transferencias.total += brancosTransferidos + nulosTransferidos;
+
    return resultadoTSE;
 };
-
